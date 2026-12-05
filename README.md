@@ -12,6 +12,18 @@ access. No accounts, no cloud, no ads, no analytics. Your quests stay in a local
 database on your phone, and the only way they leave it is a CSV file you export
 yourself.
 
+<p align="center">
+  <img src="docs/screenshots/day.png" width="240" alt="Month grid and the day's main and side quests">
+  <img src="docs/screenshots/facts.png" width="240" alt="Facts drawer open">
+  <img src="docs/screenshots/editor.png" width="240" alt="Editing a quest">
+</p>
+<p align="center">
+  <img src="docs/screenshots/cleared.png" width="240" alt="A cleared day with the green check">
+  <img src="docs/screenshots/settings.png" width="240" alt="Settings: colors, date format, backup">
+</p>
+
+<p align="center"><sub>Screenshots taken with sample data.</sub></p>
+
 ## Install
 
 Download the APK from the [latest release](../../releases/latest) and open it on
