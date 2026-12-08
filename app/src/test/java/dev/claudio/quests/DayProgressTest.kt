@@ -8,6 +8,7 @@ import dev.claudio.quests.data.QuestType.FACT
 import dev.claudio.quests.data.QuestType.MAIN
 import dev.claudio.quests.data.QuestType.SIDE
 import dev.claudio.quests.ui.DayQuests
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -44,12 +45,26 @@ class DayProgressTest {
 
     private fun q(type: QuestType, done: Boolean) = Quest(0, 0, type, "t", "", done, 0, 0, 0)
 
-    @Test fun `a day is cleared when every quest is done and it isn't empty`() {
-        assertFalse(DayQuests().cleared)
-        assertTrue(DayQuests(main = listOf(q(MAIN, true)), side = listOf(q(SIDE, true))).cleared)
-        assertFalse(DayQuests(main = listOf(q(MAIN, true)), side = listOf(q(SIDE, false))).cleared)
-        // Facts don't need to be done.
-        assertTrue(DayQuests(main = listOf(q(MAIN, true)), facts = listOf(q(FACT, false))).cleared)
-        assertTrue(DayQuests(facts = listOf(q(FACT, false))).cleared)
+    private val today = LocalDate.of(2026, 12, 8)
+
+    @Test fun `today or a past day is cleared when every quest is done and it isn't empty`() {
+        for (date in listOf(null, today, today.minusDays(1))) {
+            assertFalse(DayQuests(date).cleared(today))
+            assertTrue(DayQuests(date, main = listOf(q(MAIN, true)), side = listOf(q(SIDE, true))).cleared(today))
+            assertFalse(DayQuests(date, main = listOf(q(MAIN, true)), side = listOf(q(SIDE, false))).cleared(today))
+            // Facts don't need to be done.
+            assertTrue(DayQuests(date, main = listOf(q(MAIN, true)), facts = listOf(q(FACT, false))).cleared(today))
+            assertTrue(DayQuests(date, facts = listOf(q(FACT, false))).cleared(today))
+        }
+    }
+
+    @Test fun `a future day is cleared only when it has quests and all were finished early`() {
+        val date = today.plusDays(1)
+        assertFalse(DayQuests(date).cleared(today))
+        assertFalse(DayQuests(date, facts = listOf(q(FACT, false))).cleared(today))
+        assertFalse(DayQuests(date, facts = listOf(q(FACT, true))).cleared(today))
+        assertFalse(DayQuests(date, main = listOf(q(MAIN, false)), facts = listOf(q(FACT, false))).cleared(today))
+        assertTrue(DayQuests(date, main = listOf(q(MAIN, true)), facts = listOf(q(FACT, false))).cleared(today))
+        assertTrue(DayQuests(date, side = listOf(q(SIDE, true))).cleared(today))
     }
 }

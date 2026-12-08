@@ -59,7 +59,8 @@ an appointment. They are yellow and live in a drawer at the bottom of the day:
 tap or swipe its handle to open it.
 
 **Day cleared.** When every main and side quest of the day is done, a small
-green check appears in the middle lane. Facts don't need to be done.
+green check appears in the middle lane. Facts don't need to be done. On a future
+day the check appears only if the day has quests and you finished them all early.
 
 ### The month grid
 

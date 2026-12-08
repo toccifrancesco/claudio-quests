@@ -155,7 +155,7 @@ fun SettingsScreen(
         val context = LocalContext.current
         val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
         Text(
-            "Quests $version — part of claudio-launcher.\nType: Space Mono & Doto, SIL Open Font License.",
+            "Quests $version — part of claudio.\nType: Space Mono & Doto, SIL Open Font License.",
             style = TeType.body,
             color = TeColors.Dim,
         )

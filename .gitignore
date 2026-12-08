@@ -19,3 +19,6 @@ keystore.properties
 
 # OS
 .DS_Store
+
+# Public per-app repos (separate git clones, see scripts/export-*.sh)
+/public/

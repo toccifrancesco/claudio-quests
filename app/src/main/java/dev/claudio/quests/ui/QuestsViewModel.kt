@@ -49,10 +49,15 @@ data class DayQuests(
     val noQuests get() = main.isEmpty() && side.isEmpty()
 
     /**
-     * Nothing left to do: every main and side quest is done, and the day has at least one
-     * quest or fact. Facts don't need to be done (a day with only facts is cleared).
+     * Nothing left to do: every main and side quest is done. Facts don't need to be done.
+     * - today and past days: the day has at least one quest or fact (only facts is cleared);
+     * - future days: the day has quests and all were finished early (only facts is not).
      */
-    val cleared get() = (main + side).all { it.done } && (main.size + side.size + facts.size) > 0
+    fun cleared(today: LocalDate): Boolean {
+        if (!(main + side).all { it.done }) return false
+        val future = date != null && date > today
+        return if (future) !noQuests else (main.size + side.size + facts.size) > 0
+    }
 }
 
 /** What the quest editor overlay is showing, if anything. */

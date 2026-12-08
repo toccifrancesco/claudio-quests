@@ -180,7 +180,7 @@ fun QuestBoard(
                 label = "day",
             ) { dayQuests ->
                 Column(Modifier.fillMaxSize()) {
-                    QuestLanes(dayQuests, palette, drag, actions, onNew, Modifier.weight(1f).fillMaxWidth())
+                    QuestLanes(dayQuests, today, palette, drag, actions, onNew, Modifier.weight(1f).fillMaxWidth())
                     FactDrawer(
                         facts = dayQuests.facts,
                         color = palette.fact,
@@ -201,6 +201,7 @@ fun QuestBoard(
 @Composable
 private fun QuestLanes(
     quests: DayQuests,
+    today: LocalDate,
     palette: QuestPalette,
     drag: BoardDragState,
     actions: BoardActions,
@@ -220,7 +221,7 @@ private fun QuestLanes(
                 actions = actions,
                 modifier = Modifier.weight(0.38f).fillMaxHeight(),
             )
-            MiddleLane(empty = quests.noQuests, cleared = quests.cleared, modifier = Modifier.weight(0.24f).fillMaxHeight())
+            MiddleLane(empty = quests.noQuests, cleared = quests.cleared(today), modifier = Modifier.weight(0.24f).fillMaxHeight())
             QuestLane(
                 type = QuestType.SIDE,
                 quests = quests.side,
