@@ -83,6 +83,10 @@ import dev.claudio.design.TeType
 import dev.claudio.design.TrashGlyph
 import dev.claudio.design.quietClickable
 import java.time.LocalDate
+import android.os.SystemClock
+import androidx.compose.animation.core.FastOutSlowInEasing
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Shared between the lanes and the trash zone while a card is being dragged. */
@@ -109,6 +113,8 @@ class BoardActions(
     val onToday: () -> Unit,
     /** +1 next day, -1 previous day. */
     val onShiftDay: (Long) -> Unit,
+    /** The setting: a quest marked done slides down under the open ones. */
+    val sinkDone: () -> Boolean = { false },
 )
 
 @Composable
@@ -359,6 +365,9 @@ private fun QuestLane(
 
     // Card id → (top, height) inside the lane's column; measured before any translation.
     val slots = remember { mutableStateMapOf<Long, Pair<Float, Float>>() }
+    // After a done toggle that re-sorts the lane, cards glide from their old place to the new one
+    // (only then: a drop or an edit must not animate).
+    val moveUntil = remember { longArrayOf(0L) }
     var dragId by remember { mutableStateOf<Long?>(null) }
     var dragDy by remember { mutableFloatStateOf(0f) }
 
@@ -401,8 +410,13 @@ private fun QuestLane(
                         shift = shift,
                         overTrash = isDragged && drag.overTrash,
                         onMeasured = { top, h -> slots[quest.id] = top to h },
+                        sinks = actions.sinkDone(),
+                        gliding = { SystemClock.uptimeMillis() < moveUntil[0] },
                         onTap = { actions.onOpen(quest) },
-                        onToggleDone = { actions.onToggleDone(quest) },
+                        onToggleDone = { sorted ->
+                            if (sorted) moveUntil[0] = SystemClock.uptimeMillis() + 1500
+                            actions.onToggleDone(quest)
+                        },
                         onConvert = {
                             pending = shown.map { it.id } - quest.id
                             actions.onConvert(quest)
@@ -444,6 +458,11 @@ private fun QuestLane(
 
 private val CardSpacing = 6.dp
 
+/** Marking done with "sink" on: the veil comes first, then the card slides to its new place. */
+private const val VeilMs = 200
+private const val PauseMs = 80
+private const val GlideMs = 450
+
 @Composable
 private fun QuestCard(
     quest: Quest,
@@ -454,8 +473,11 @@ private fun QuestCard(
     shift: Float,
     overTrash: Boolean,
     onMeasured: (top: Float, height: Float) -> Unit,
+    sinks: Boolean,
+    gliding: () -> Boolean,
     onTap: () -> Unit,
-    onToggleDone: () -> Unit,
+    /** true when the lane will be re-sorted, so the cards glide. */
+    onToggleDone: (sorted: Boolean) -> Unit,
     onConvert: () -> Unit,
     onDragStart: () -> Unit,
     onDrag: (Float, Offset) -> Unit,
@@ -468,6 +490,17 @@ private fun QuestCard(
     var coords by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val animatedShift by animateFloatAsState(shift, spring(stiffness = 600f), label = "shift")
     val lift by animateFloatAsState(if (isDragged) 1f else 0f, tween(120), label = "lift")
+
+    // The veil can go on before the database says done, so it's seen before the card moves.
+    var veilAhead by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(quest.done) { veilAhead = null }
+    val veil by animateFloatAsState(if (veilAhead ?: quest.done) 1f else 0f, tween(VeilMs), label = "veil")
+
+    // Glide: when the lane re-sorts, the card starts where it was and slides to its new slot.
+    val glide = remember { Animatable(0f) }
+    val lastTop = remember { floatArrayOf(Float.NaN) }
+    // The card that was marked passes over the others on its way.
+    var leading by remember { mutableStateOf(false) }
 
     // Main quests convert by swiping right, side quests by swiping left; facts don't convert.
     val direction = when (quest.type) {
@@ -483,7 +516,18 @@ private fun QuestCard(
             onHold = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
             onHoldRelease = {
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                onToggleDone()
+                if (sinks) {
+                    veilAhead = !quest.done
+                    leading = true
+                    scope.launch {
+                        delay((VeilMs + PauseMs).toLong())
+                        onToggleDone(true)
+                        delay(GlideMs + 600L)
+                        leading = false
+                    }
+                } else {
+                    onToggleDone(false)
+                }
             },
             onSwipe = { dx ->
                 // Full movement toward the conversion side, heavy resistance the other way.
@@ -514,13 +558,24 @@ private fun QuestCard(
     Box(
         Modifier
             .fillMaxWidth()
-            .onPlaced { onMeasured(it.positionInParent().y, it.size.height.toFloat()) }
+            .onPlaced {
+                val top = it.positionInParent().y
+                val was = lastTop[0]
+                lastTop[0] = top
+                if (!was.isNaN() && was != top && !isDragged && gliding()) {
+                    scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                        glide.snapTo(glide.value + was - top)
+                        glide.animateTo(0f, tween(GlideMs, easing = FastOutSlowInEasing))
+                    }
+                }
+                onMeasured(top, it.size.height.toFloat())
+            }
             .onSizeChanged { width = it.width.toFloat() }
             .onGloballyPositioned { coords = it }
             .questCardGestures(callbacks) { coords }
-            .zIndex(if (isDragged) 1f else 0f)
+            .zIndex(if (isDragged || leading) 1f else 0f)
             .graphicsLayer {
-                translationY = if (isDragged) dragDy else animatedShift
+                translationY = if (isDragged) dragDy else animatedShift + glide.value
                 translationX = swipe.value
                 val s = 1f + 0.04f * lift
                 scaleX = s
@@ -530,9 +585,9 @@ private fun QuestCard(
             .background(fill, TeShape)
             .drawWithContent {
                 drawContent()
-                if (quest.done) {
+                if (veil > 0f) {
                     // Grey veil: the quest's color still shows through underneath.
-                    drawRoundRect(TeColors.Done.copy(alpha = DoneVeil), cornerRadius = CornerRadius(4.dp.toPx()))
+                    drawRoundRect(TeColors.Done.copy(alpha = DoneVeil * veil), cornerRadius = CornerRadius(4.dp.toPx()))
                 }
             }
             .padding(horizontal = 10.dp, vertical = 9.dp),

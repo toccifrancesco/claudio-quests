@@ -196,7 +196,7 @@ class QuestsViewModel(private val container: AppContainer) : ViewModel() {
 
     // ---- list actions -----------------------------------------------------------------------
 
-    fun toggleDone(quest: Quest) = launch { quests.toggleDone(quest) }
+    fun toggleDone(quest: Quest) = launch { quests.toggleDone(quest, settings.value.sinkDone) }
 
     fun convert(quest: Quest) = launch { quests.convert(quest) }
 
@@ -228,6 +228,8 @@ class QuestsViewModel(private val container: AppContainer) : ViewModel() {
     fun resetColors() = launch { settingsRepo.resetColors() }
 
     fun setDateStyle(style: DateStyle) = launch { settingsRepo.setDateStyle(style) }
+
+    fun setSinkDone(on: Boolean) = launch { settingsRepo.setSinkDone(on) }
 
     fun clearBackupMessage() {
         _backupMessage.value = null

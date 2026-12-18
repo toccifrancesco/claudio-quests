@@ -1,6 +1,7 @@
 package dev.claudio.quests.data
 
 import androidx.room.withTransaction
+import dev.claudio.quests.domain.DoneOrder
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
@@ -59,9 +60,15 @@ class QuestRepository(
         if (quest.type != QuestType.FACT) edit(quest, quest.title, quest.body, quest.type.other)
     }
 
-    suspend fun toggleDone(quest: Quest) = db.withTransaction {
+    /** With [sink], the quest also moves: done ones under the others, open ones back above them ([DoneOrder]). */
+    suspend fun toggleDone(quest: Quest, sink: Boolean = false) = db.withTransaction {
         val current = dao.get(quest.id) ?: return@withTransaction
-        dao.update(current.copy(done = !current.done, updatedAt = clock()))
+        val toggled = current.copy(done = !current.done, updatedAt = clock())
+        dao.update(toggled)
+        if (sink) {
+            val lane = dao.lane(toggled.epochDay, toggled.type)
+            reorder(lane, DoneOrder.afterToggle(lane, toggled))
+        }
     }
 
     /** Rewrites positions so [orderedIds] appear in that order. */

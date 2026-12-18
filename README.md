@@ -51,7 +51,7 @@ Gestures:
 | Tap a quest | Edit it. The editor can also move it to another day. |
 | Swipe a quest sideways | Turn a main quest into a side quest, or the other way round. |
 | Swipe empty space in the day | Go to the previous or next day. |
-| Hold a quest and release | Mark it done or not done. Done quests get a grey veil. |
+| Hold a quest and release | Mark it done or not done. Done quests get a grey veil, then slide down under the open ones, on top of those already done. Opened again, a quest rises back to the last place among the open ones. |
 | Hold and drag | Reorder. Drop it on the bin at the bottom to delete it (you can undo). |
 
 **Facts** are things to remember rather than things to do, like a birthday or
@@ -75,6 +75,7 @@ Quests never fade just because their day is over: only marking them done does.
 ### Settings
 
 - Quest colors
+- **Done quests**: sink below the open ones (on by default)
 - Date format
 - **Export CSV / restore CSV**: back up your quests to a file of your choice, or
   restore them from one. Restoring replaces everything in the app.

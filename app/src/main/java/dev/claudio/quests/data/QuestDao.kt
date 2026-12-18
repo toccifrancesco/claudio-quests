@@ -14,6 +14,9 @@ interface QuestDao {
     @Query("SELECT * FROM quests WHERE epochDay = :epochDay ORDER BY position, id")
     fun observeDay(epochDay: Long): Flow<List<Quest>>
 
+    @Query("SELECT * FROM quests WHERE epochDay = :epochDay AND type = :type ORDER BY position, id")
+    suspend fun lane(epochDay: Long, type: QuestType): List<Quest>
+
     @Query(
         """
         SELECT epochDay,

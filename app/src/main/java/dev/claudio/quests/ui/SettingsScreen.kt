@@ -92,6 +92,23 @@ fun SettingsScreen(
         Spacer(Modifier.height(12.dp))
         TeButton("reset colors", { vm.resetColors() })
 
+        Section("done quests")
+        Row(
+            Modifier.fillMaxWidth().height(40.dp).quietClickable { vm.setSinkDone(!settings.sinkDone) },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val on = settings.sinkDone
+            Box(
+                Modifier.size(14.dp)
+                    .border(1.dp, if (on) TeColors.White else TeColors.Dim, TeShape)
+                    .padding(3.dp)
+                    .then(if (on) Modifier.background(TeColors.White) else Modifier),
+            )
+            Spacer(Modifier.width(12.dp))
+            Text("sink below the open ones", style = TeType.input, color = if (on) TeColors.White else TeColors.Dim, modifier = Modifier.weight(1f))
+            TeLabel(if (on) "on" else "off")
+        }
+
         Section("date format")
         val sample = LocalDate.now()
         DateStyle.entries.forEach { style ->

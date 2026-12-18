@@ -83,6 +83,7 @@ private fun QuestsScreen(vm: QuestsViewModel, onSettings: () -> Unit) {
             onTrash = vm::trash,
             onToday = vm::goToday,
             onShiftDay = vm::shiftDay,
+            sinkDone = { vm.settings.value.sinkDone },
         )
     }
 

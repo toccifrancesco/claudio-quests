@@ -3,6 +3,7 @@ package dev.claudio.quests.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -17,6 +18,8 @@ data class QuestsSettings(
     val sideColor: Long = DEFAULT_SIDE,
     val factColor: Long = DEFAULT_FACT,
     val dateStyle: DateStyle = DateStyle.Default,
+    /** A quest marked done slides down under the open ones. */
+    val sinkDone: Boolean = true,
 ) {
     companion object {
         const val DEFAULT_MAIN = 0xFF2E6BFF
@@ -35,6 +38,7 @@ class SettingsRepository(context: Context) {
         val side = longPreferencesKey("side_color")
         val fact = longPreferencesKey("fact_color")
         val dateStyle = stringPreferencesKey("date_style")
+        val sinkDone = booleanPreferencesKey("sink_done")
     }
 
     val settings: Flow<QuestsSettings> = store.data.map { p ->
@@ -43,6 +47,7 @@ class SettingsRepository(context: Context) {
             sideColor = p[Keys.side] ?: QuestsSettings.DEFAULT_SIDE,
             factColor = p[Keys.fact] ?: QuestsSettings.DEFAULT_FACT,
             dateStyle = DateStyle.fromName(p[Keys.dateStyle]),
+            sinkDone = p[Keys.sinkDone] ?: true,
         )
     }
 
@@ -53,6 +58,10 @@ class SettingsRepository(context: Context) {
             QuestType.FACT -> Keys.fact
         }
         store.edit { it[key] = argb }
+    }
+
+    suspend fun setSinkDone(on: Boolean) {
+        store.edit { it[Keys.sinkDone] = on }
     }
 
     suspend fun setDateStyle(style: DateStyle) {
