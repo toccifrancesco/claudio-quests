@@ -65,6 +65,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -84,6 +85,7 @@ import dev.claudio.design.TrashGlyph
 import dev.claudio.design.quietClickable
 import java.time.LocalDate
 import android.os.SystemClock
+import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.FastOutSlowInEasing
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
@@ -284,7 +286,7 @@ private fun FactDrawer(
                 .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            LaneLabel(QuestType.FACT, facts, color, alert = facts.isNotEmpty())
+            LaneLabel(QuestType.FACT, facts, color, alert = facts.any { !it.done })
             Spacer(Modifier.width(12.dp))
             TeLabel(if (open) "▼" else "▲")
         }
@@ -484,6 +486,8 @@ private fun QuestCard(
     onDragEnd: () -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
+    // For the light tick: the phone ignores Compose's TextHandleMove.
+    val view = LocalView.current
     val scope = rememberCoroutineScope()
     val swipe = remember { Animatable(0f) }
     var width by remember { mutableFloatStateOf(1f) }
@@ -515,7 +519,7 @@ private fun QuestCard(
             onTap = onTap,
             onHold = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
             onHoldRelease = {
-                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 if (sinks) {
                     veilAhead = !quest.done
                     leading = true

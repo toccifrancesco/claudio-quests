@@ -183,13 +183,14 @@ class QuestsViewModel(private val container: AppContainer) : ViewModel() {
         val state = _editor.value
         _editor.value = EditorState.Closed
         val hasContent = title.isNotBlank() || body.isNotBlank()
+        val sink = settings.value.sinkDone
         viewModelScope.launch {
             when (state) {
                 EditorState.Closed -> Unit
                 EditorState.New ->
-                    if (type != null && hasContent) quests.add(date, type, title.trim(), body.trimEnd())
+                    if (type != null && hasContent) quests.add(date, type, title.trim(), body.trimEnd(), sink)
                 is EditorState.Existing ->
-                    quests.edit(state.quest, title.trim(), body.trimEnd(), type ?: state.quest.type, date)
+                    quests.edit(state.quest, title.trim(), body.trimEnd(), type ?: state.quest.type, date, sink)
             }
         }
     }
@@ -198,7 +199,7 @@ class QuestsViewModel(private val container: AppContainer) : ViewModel() {
 
     fun toggleDone(quest: Quest) = launch { quests.toggleDone(quest, settings.value.sinkDone) }
 
-    fun convert(quest: Quest) = launch { quests.convert(quest) }
+    fun convert(quest: Quest) = launch { quests.convert(quest, settings.value.sinkDone) }
 
     fun reorder(type: QuestType, orderedIds: List<Long>) = launch {
         quests.reorder(day.value.of(type), orderedIds)

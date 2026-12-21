@@ -51,12 +51,13 @@ Gestures:
 | Tap a quest | Edit it. The editor can also move it to another day. |
 | Swipe a quest sideways | Turn a main quest into a side quest, or the other way round. |
 | Swipe empty space in the day | Go to the previous or next day. |
-| Hold a quest and release | Mark it done or not done. Done quests get a grey veil, then slide down under the open ones, on top of those already done. Opened again, a quest rises back to the last place among the open ones. |
+| Hold a quest and release | Mark it done or not done. Done quests get a grey veil, then slide down under the open ones, on top of those already done. Opened again, a quest rises back to the last place among the open ones. New quests also go above the done ones. |
 | Hold and drag | Reorder. Drop it on the bin at the bottom to delete it (you can undo). |
 
 **Facts** are things to remember rather than things to do, like a birthday or
 an appointment. They are yellow and live in a drawer at the bottom of the day:
-tap or swipe its handle to open it.
+tap or swipe its handle to open it. A red **!** on the handle means the day has a
+fact you haven't checked off yet.
 
 **Day cleared.** When every main and side quest of the day is done, a small
 green check appears in the middle lane. Facts don't need to be done. On a future
@@ -71,6 +72,13 @@ Under each day are two thin dashes:
 - **Bottom**: facts (yellow), grey once they are all done or the day has passed.
 
 Quests never fade just because their day is over: only marking them done does.
+
+### Together with the claudio launcher
+
+The claudio launcher (in the making) will show today's progress on the home
+screen. For that, Quests lets apps signed with the same key read today's counts
+(quests and facts, how many are done) and your quest colors. The text of your
+quests is never shared, and no other app can read any of it.
 
 ### Settings
 

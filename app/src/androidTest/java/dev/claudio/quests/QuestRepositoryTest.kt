@@ -53,4 +53,16 @@ class QuestRepositoryTest {
         assertEquals(emptyList<Long>(), repo.day(day).first().map { it.id })
         assertEquals(listOf(existing, moving), repo.day(other).first().map { it.id })
     }
+
+    @Test fun withSinkANewOrMovedQuestLandsAboveTheDoneOnes() = runTest {
+        val a = repo.add(day, QuestType.MAIN, "open", "")
+        val b = repo.add(day, QuestType.MAIN, "done", "")
+        repo.toggleDone(repo.day(day).first().first { it.id == b }, sink = true)
+        val c = repo.add(day, QuestType.MAIN, "new", "", sink = true)
+        assertEquals(listOf(a, c, b), repo.day(day).first().map { it.id })
+
+        val d = repo.add(day, QuestType.SIDE, "converted", "")
+        repo.convert(repo.day(day).first().first { it.id == d }, sink = true)
+        assertEquals(listOf(a, c, d, b), repo.day(day).first().map { it.id })
+    }
 }

@@ -14,8 +14,8 @@ android {
         applicationId = "dev.claudio.quests"
         minSdk = 29
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.6.3"
+        versionCode = 11
+        versionName = "0.7.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

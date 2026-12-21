@@ -52,6 +52,12 @@ data class DayMarker(
     val factsDone: Int,
 ) {
     /**
+     * As a day that has come (today or past) counts as cleared: it has something in it, and every
+     * main and side quest is done. Facts don't need to be.
+     */
+    val cleared: Boolean get() = mainDone == main && sideDone == side && main + side + facts > 0
+
+    /**
      * The top dash: main then side, split by how many of each the day has. A color greys
      * out only once all of its quests are done; there is no partial dimming.
      */

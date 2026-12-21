@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import dev.claudio.quests.domain.DoneOrder
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class QuestRepository(
     private val db: QuestDatabase,
@@ -18,11 +19,15 @@ class QuestRepository(
 
     fun search(query: String): Flow<List<Quest>> = dao.search("%" + escapeLike(query.trim()) + "%")
 
-    /** Adds a quest at the end of its list. */
-    suspend fun add(date: LocalDate, type: QuestType, title: String, body: String): Long =
+    /** Fires (with nothing in it) every time any quest changes. */
+    val changes: Flow<Unit> =
+        db.invalidationTracker.createFlow("quests", emitInitialState = false).map { }
+
+    /** Adds a quest at the end of its list or, with [sink], at the end of the open ones, above those done. */
+    suspend fun add(date: LocalDate, type: QuestType, title: String, body: String, sink: Boolean = false): Long =
         db.withTransaction {
             val now = clock()
-            dao.insert(
+            val id = dao.insert(
                 Quest(
                     epochDay = date.toEpochDay(),
                     type = type,
@@ -33,11 +38,13 @@ class QuestRepository(
                     updatedAt = now,
                 ),
             )
+            if (sink) moveToBorder(id)
+            id
         }
 
     /**
      * Saves new text, type and/or day. Changing type or day moves the quest to the end of
-     * its new list.
+     * its new list or, with [sink], to the border between the open and the done ones ([DoneOrder]).
      */
     suspend fun edit(
         quest: Quest,
@@ -45,6 +52,7 @@ class QuestRepository(
         body: String,
         type: QuestType,
         date: LocalDate = quest.date,
+        sink: Boolean = false,
     ) = db.withTransaction {
         val current = dao.get(quest.id) ?: return@withTransaction
         val day = date.toEpochDay()
@@ -54,21 +62,24 @@ class QuestRepository(
         dao.update(
             current.copy(title = title, body = body, type = type, epochDay = day, position = position, updatedAt = clock()),
         )
+        if (moved && sink) moveToBorder(quest.id)
     }
 
-    suspend fun convert(quest: Quest) {
-        if (quest.type != QuestType.FACT) edit(quest, quest.title, quest.body, quest.type.other)
+    suspend fun convert(quest: Quest, sink: Boolean = false) {
+        if (quest.type != QuestType.FACT) edit(quest, quest.title, quest.body, quest.type.other, sink = sink)
     }
 
     /** With [sink], the quest also moves: done ones under the others, open ones back above them ([DoneOrder]). */
     suspend fun toggleDone(quest: Quest, sink: Boolean = false) = db.withTransaction {
         val current = dao.get(quest.id) ?: return@withTransaction
-        val toggled = current.copy(done = !current.done, updatedAt = clock())
-        dao.update(toggled)
-        if (sink) {
-            val lane = dao.lane(toggled.epochDay, toggled.type)
-            reorder(lane, DoneOrder.afterToggle(lane, toggled))
-        }
+        dao.update(current.copy(done = !current.done, updatedAt = clock()))
+        if (sink) moveToBorder(quest.id)
+    }
+
+    private suspend fun moveToBorder(id: Long) {
+        val quest = dao.get(id) ?: return
+        val lane = dao.lane(quest.epochDay, quest.type)
+        reorder(lane, DoneOrder.atBorder(lane, quest))
     }
 
     /** Rewrites positions so [orderedIds] appear in that order. */
