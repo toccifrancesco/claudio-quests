@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.png" width="96" alt="Quests icon: the day's quests as dots on blue, a few done, side quests magenta, a fact yellow"></p>
+
 # Quests
 
 **A calendar of quests for Android.** Each day holds *main* quests, *side* quests
