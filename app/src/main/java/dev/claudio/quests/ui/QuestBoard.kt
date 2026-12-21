@@ -518,8 +518,8 @@ private fun QuestCard(
         CardGestureCallbacks(
             onTap = onTap,
             onHold = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
+            // One buzz only, when the hold is felt: the release stays quiet.
             onHoldRelease = {
-                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 if (sinks) {
                     veilAhead = !quest.done
                     leading = true
