@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dev.claudio.quests.domain.DateStyle
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 data class QuestsSettings(
@@ -66,6 +67,18 @@ class SettingsRepository(context: Context) {
 
     suspend fun setDateStyle(style: DateStyle) {
         store.edit { it[Keys.dateStyle] = style.name }
+    }
+
+    /** Puts a backup's choices where none was made here ([Keepsake.joined]). */
+    suspend fun join(back: String) {
+        val s = Keepsake.joined(settings.first(), back)
+        store.edit {
+            it[Keys.main] = s.mainColor
+            it[Keys.side] = s.sideColor
+            it[Keys.fact] = s.factColor
+            it[Keys.dateStyle] = s.dateStyle.name
+            it[Keys.sinkDone] = s.sinkDone
+        }
     }
 
     suspend fun resetColors() {

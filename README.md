@@ -9,9 +9,9 @@ Quests is part of **claudio**, a suite of vibe-coded Android apps with a black
 theme and a bold look inspired by [Teenage Engineering](https://teenage.engineering)
 hardware. All claudio apps are open source and free.
 
-**Private and offline.** Quests asks for no permissions at all, not even internet
-access. No accounts, no cloud, no ads, no analytics. Your quests stay in a local
-database on your phone, and the only way they leave it is a CSV file you export
+**Private.** No accounts, no ads, no analytics. Your quests stay in a local database
+on your phone. Online only for the backup on your own Dropbox: encrypted, and only if
+you turn it on. Otherwise the only way they leave the phone is a CSV file you export
 yourself.
 
 <p align="center">
@@ -21,7 +21,7 @@ yourself.
 </p>
 <p align="center">
   <img src="docs/screenshots/cleared.png" width="240" alt="A cleared day with the green check">
-  <img src="docs/screenshots/settings.png" width="240" alt="Settings: colors, date format, backup">
+  <img src="docs/screenshots/settings.png" width="240" alt="Settings, in categories: colors, quests and dates, backup">
 </p>
 
 <p align="center"><sub>Screenshots taken with sample data.</sub></p>
@@ -84,15 +84,24 @@ quests is never shared, and no other app can read any of it.
 
 ### Settings
 
-- Quest colors
-- **Done quests**: sink below the open ones (on by default)
-- Date format
-- **Export CSV / restore CSV**: back up your quests to a file of your choice, or
-  restore them from one. Restoring replaces everything in the app.
+Three categories:
+
+- **Colors** of main quests, side quests and facts.
+- **Quests and dates**: whether done quests sink below the open ones (on by default),
+  and the date format.
+- **Backup**: the cloud backup below, and **export CSV / restore CSV**, to keep a copy
+  in a file of your choice or go back to one. Restoring replaces everything in the app.
 
 The CSV has the columns `id, date, type, position, done, title, body,
 created_at, updated_at`. Columns are matched by name, so a hand-edited file with
 missing or reordered columns still loads.
+
+### Cloud backup (with the claudio launcher)
+
+Quests can save your quests and settings to your own Dropbox, encrypted before they
+leave the phone, while the app is open and something changed. You choose what goes in.
+It is turned on from the claudio launcher, which holds the keys and **isn't public
+yet**: without it, this part stays off and nothing is sent.
 
 ## Build from source
 
@@ -100,7 +109,7 @@ Requirements: JDK 17 or newer and the Android SDK (set `ANDROID_HOME`, or
 `sdk.dir` in `local.properties`).
 
 ```bash
-./gradlew :app:testDebugUnitTest     # unit tests
+./gradlew :app:testDebugUnitTest :core:cloud:testDebugUnitTest   # the second needs Python 3
 ./gradlew :app:assembleDebug         # debug build
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
@@ -113,10 +122,11 @@ debug key so it can be sideloaded without a keystore.
 ```
 app/           the Quests app: Kotlin, Jetpack Compose, Room, DataStore
 core/design/   the claudio design system: theme, fonts, glyphs, components
+core/cloud/    the encrypted backup: format, recovery code, Dropbox
 ```
 
-`core/design` is shared by every claudio app; this repository carries its own
-copy so it builds on its own.
+`core/design` and `core/cloud` are shared by the claudio apps; this repository carries
+its own copies so it builds on its own.
 
 ## License
 

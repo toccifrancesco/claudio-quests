@@ -1,5 +1,6 @@
 package dev.claudio.quests.ui
 
+import dev.claudio.cloud.CloudState
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -259,6 +260,14 @@ class QuestsViewModel(private val container: AppContainer) : ViewModel() {
             "Restored ${parsed.size} quests"
         }.getOrElse { "Restore failed: ${it.message}" }
     }
+
+    val cloud: StateFlow<CloudState> = container.backup.state
+
+    val backup = container.backup
+
+    fun bringBack() = container.backup.bringBack()
+
+    fun keepMine() = container.backup.keepMine()
 
     suspend fun questCount(): Int = quests.count()
 

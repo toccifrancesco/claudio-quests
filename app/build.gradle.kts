@@ -14,8 +14,8 @@ android {
         applicationId = "dev.claudio.quests"
         minSdk = 29
         targetSdk = 36
-        versionCode = 14
-        versionName = "0.7.4"
+        versionCode = 17
+        versionName = "0.9.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -45,6 +45,7 @@ ksp {
 
 dependencies {
     implementation(project(":core:design"))
+    implementation(project(":core:cloud"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

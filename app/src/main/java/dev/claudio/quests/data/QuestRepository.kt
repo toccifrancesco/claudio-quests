@@ -104,6 +104,9 @@ class QuestRepository(
 
     suspend fun replaceAll(quests: List<Quest>) = dao.replaceAll(quests)
 
+    /** Puts a backup's quests next to the ones here ([Keepsake.joined]). */
+    suspend fun join(back: List<Quest>) = db.withTransaction { dao.insertAll(Keepsake.joined(dao.all(), back)) }
+
     private fun escapeLike(s: String): String =
         s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 }

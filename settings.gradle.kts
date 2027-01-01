@@ -17,3 +17,4 @@ rootProject.name = "claudio-quests"
 
 include(":app")
 include(":core:design")
+include(":core:cloud")

@@ -33,4 +33,14 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         vm.refreshToday()
     }
+
+    override fun onStart() {
+        super.onStart()
+        (application as QuestsApp).container.backup.opened()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        (application as QuestsApp).container.backup.left()
+    }
 }

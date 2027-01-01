@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What an app needs for the cloud backup: it comes with this module. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Asking the launcher for the app's part: same signing key only. -->
+    <uses-permission android:name="dev.claudio.launcher.permission.CLOUD" />
+    <queries>
+        <package android:name="dev.claudio.launcher" />
+    </queries>
+</manifest>
